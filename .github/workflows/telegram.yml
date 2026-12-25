@@ -2,19 +2,24 @@ name: Gui bai moi len Telegram
 
 on:
   schedule:
-    - cron: "0,30 * * * *"
-  workflow_dispatch:
+    - cron: "0,30 * * * *"   # 30 phút/lần, lệch phút 0 để tránh giờ cao điểm
+  workflow_dispatch:          # cho phép bấm chạy thủ công
+    inputs:
+      thu_tom_tat:
+        description: "Chi in thu tom tat bai moi nhat, khong gui len kenh"
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: write             # để lưu state.json
 
 concurrency:
-  group: telegram
+  group: telegram             # không để hai lần chạy chồng nhau
 
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -23,7 +28,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           KEYWORDS: ${{ vars.KEYWORDS }}
-        run: python3 bot.py
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CHE_DO: ${{ inputs.thu_tom_tat && '--thu-tom-tat' || '' }}
+        run: python3 bot.py $CHE_DO
 
       - name: Luu danh sach bai da gui
         if: always()
