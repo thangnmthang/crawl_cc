@@ -346,7 +346,8 @@ def load_state():
         list(state["seen"])
         return state
     except (ValueError, KeyError, TypeError) as e:
-        raise FatalError(f"state.json bị hỏng ({e!r}). Xóa file này để khởi tạo lại.")
+        print(f"state.json trống hoặc hỏng ({e!r}), tự khởi tạo lại như lần chạy đầu.")
+        return None
 
 
 def save_state(state):
