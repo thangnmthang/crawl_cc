@@ -5,10 +5,14 @@ on:
     - cron: "0,30 * * * *"   # 30 phút/lần, lệch phút 0 để tránh giờ cao điểm
   workflow_dispatch:          # cho phép bấm chạy thủ công
     inputs:
-      thu_tom_tat:
-        description: "Chi in thu tom tat bai moi nhat, khong gui len kenh"
-        type: boolean
-        default: false
+      che_do:
+        description: "Che do chay (hai che do thu chi in ra log, khong gui len kenh)"
+        type: choice
+        default: gui-that
+        options:
+          - gui-that
+          - thu-tom-tat
+          - thu-day-du
 
 permissions:
   contents: write             # để lưu state.json
@@ -29,8 +33,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           KEYWORDS: ${{ vars.KEYWORDS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CHE_DO: ${{ inputs.thu_tom_tat && '--thu-tom-tat' || '' }}
-        run: python3 bot.py $CHE_DO
+          CHE_DO: ${{ inputs.che_do || 'gui-that' }}
+        run: python3 bot.py "--$CHE_DO"
 
       - name: Luu danh sach bai da gui
         if: always()
